@@ -128,7 +128,25 @@ The points in the LOI and a Theiler window around the LOI can be excluded in ext
 * **CRP Toolbox**: The same Theiler window is applied for the calculation of all parameters.
 * **pyunicorn**: No support for Theiler windows.
 
+## Computation times
 
+Figure 1 shows a benchmark of the times taken by the four packages that are compared to compute the RQA of a time series (the first coordinate of a Rossler system with parameters *a*=0.25, *b*=0.25, and *c*=4, starting at (0,0,0) excluding the first 1000 points), taking samples of increasing length from *N*=250 to *N*=3000. The computations have been done in Linux and Windows machines, although the CRP Toolbox (Matlab) has only been tested in the Windows machine, and pyunicorn (Python) in the Linux machine. The Linux machine was an Intel(R) Core(TM) i3-4100M CPU @ 2.50GHz, 8GiB SODIMM DDR3 1600 MHz, running Ubuntu 16.04.5-LTS. The Windows machine was an Intel(R) Core(TM) i3-3240 CPU @ 3.40GHz CPU, 4GB DDR3 RAM 1333 MHz, running Windows 10 Enterprise. The software versions were:
+
+* **RecurrenceAnalysis** 0.3.0 running on Julia 1.0.0
+* **crqa** 1.0.7 running on R 3.5.1
+* **CRP toolbox** 5.22 running on Matlab R2013b
+* **pyunicorn**0.5.1 running on Python 2.7.12.
+
+The first panel shows the times (milliseconds) in a natural scale, and the second in a logarithmic scale to see better the differences between Julia and Python. Coco and Dale (2014) already demonstrated the better performance of crqa in R with respect to the CRP Toolbox in Matlab, with a similar benchmark study using binary time series, although the differences shown here with the Rossler series is more striking.
+
+Both packages are outperformed by RecurrenceAnalysis and pyunicorn in Julia and Python, respectively, which show a similar speed in a natural scale, although pyunicorn is significantly faster, as clearly seen in the logarithmic scale: it is is about 5 times faster than RecurrenceAnalysis, between 20 and 50 times faster than crqa, and hundreds of times faster than the CRP Toolbox.
+
+[[/imgs/comparison_rqa_noscale.png|Speed comparison (no scale)]]
+[[/imgs/comparison_rqa_logscale.png|Speed comparison (logarithmic scale)]]
+
+Figure 1. Median computation speeds of RQA by the different packages (L: Linux; W: Windows).
+
+An advantage of RecurrenceAnalysis with respect to all the other packages is that is is entirely written in Julia (without C or C++ code), so it is easy to inspect, extend and improve. Future versions will include features that are currently missing, and possibly improve the performance of the code to gain further computation speed.
 
 ## References
 
