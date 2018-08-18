@@ -1,0 +1,143 @@
+There are several software packages that can be used to perform Recurrence Quantification Analysis (RQA), in different programming languages. Many of them can be found at <http://www.recurrence-plot.tk/programmes.php>. This document compares the features of the package [**RecurrenceAnalysis**](https://www.github.com/heliosdrm/RecurrenceAnalysis.jl) (version 0.3.0) for Julia with other packages that have been developed for popular cross-platform programming languages, namely:
+
+* [**crqa**](https://cran.r-project.org/package=crqa) version 1.0.7 for R (Coco & Dale, 2014).
+* [**CRP toolbox**](http://tocsy.pik-potsdam.de/CRPtoolbox/) version 5.22 for Matlab (Marwan et al., 2007)
+* [**pyunicorn**](http://www.pik-potsdam.de/~donges/pyunicorn/) version 0.5.1 for Python (Donges et al., 2015).
+
+The state of the art of RQA for Python is the package [PyRQA](https://pypi.org/project/PyRQA/), based on parallel computing and capable of using efficient hardware resources (Rawald, Sips & Marwan, 2017), but it has not used for this comparison.
+
+## Definition of Recurrence Plots
+
+The first step of RQA is the calculation of a *recurrence plot* (RP) &mdash; or a *cross-recurrence plot* (CRP) or a *joint recurrence plot* (JRP) when two time series are analyzed. Those plots are numerically defined as Boolean (and usually sparse) matrices that can be called (*cross-*, *joint-*) *recurrence matrices*. There is not a unique algorithm for the calculation of those matrices, and each software package provides different options that are described next.
+
+### Normalization of the time series
+
+The original time series can be normalized prior to their analysis. Some packages provide this operation as part of the RQA:
+
+* **RecurrenceAnalysis**: No normalization method included.
+* **crqa**: Normalization in the in the [0&ndash;1] interval or as z-score (zero mean and unit standard deviation of the sample).
+* **CRP Toolbox**: Z-score normalization.
+* **pyunicorn**: Z-score normalization.
+
+### Metric of the distances
+
+The distances between the points of the embedded time series can be calculated by different types of norms. The metrics for the norms supported by the different packages are:
+
+* **RecurrenceAnalysis**: Infinity (maximum) or Euclidean.
+* **crqa**: Euclidean.
+* **CRP Toolbox**: Inifinity (maximum), Euclidean, minimum, and normalized euclidean (angle).
+* **pyunicorn**: Inifinity (maximum), Euclidean, and Manhattan.
+
+### Scale of the threshold
+
+The distances between the points of the embedded time series can be scaled before comparing them with the threshold to evaluate recurrences. The scales supported by the different packages are:
+
+* **RecurrenceAnalysis**: Any fixed, absolute scale, or a function (e.g. maximum, mean, etc.) of the observed distances.
+* **crqa**: No scaling, or scaling by the maximum or mean of the observed distances.
+* **CRP Toolbox**: No scaling.
+* **pyunicorn**: No scaling.
+
+### Fixed recurrence rate:
+
+Instead of using a threshold for the value of the distances between points of the embedded time series, it is possible to define the recurrence plots by setting a fixed rate or number of recurrent points. This can be done globally or locally (same number or rate of recurrences for every single point of the time series).
+
+* **RecurrenceAnalysis**: No direct method to fix the recurrence rate provided.
+* **crqa**: No direct method to fix the recurrence rate provided.
+* **CRP Toolbox**: Fixed recurrence rate (global) or fixed amount of nearest neighbours (local) supported.
+* **pyunicorn**: Fixed global or local recurrence rate supported.
+
+### Visualization
+
+**crqa** and the **CRP Toolbox** have their own methods to visualize the RPs. The recurrence matrices created by **pyunicorn** can be visualized with the function `matshow` from the **matplotlib** package in Python. **RecurrenceAnalysis** does not provide plotting capabilities, but the recurrence matrices calculated in this package are sparse matrices that can be managed by other plotting packages, e.g. [**PyPlot**](https://github.com/JuliaPy/PyPlot.jl), the Julia interface to **matplotlib**, via the `spy` function.
+
+## Classical RQA
+
+The classical RQA consists in the calculation of the recurrence rate (RR), and some parameters related to the distribution of diagonal recurrent structures that are longer than a minimum length, which is usually 2 points. Table 1 shows the parameters that are directly calculated by each software package.
+
+Table 1. Parameters of classical RQA
+
+| Parameter                     | RecurrenceAnalysis | crqa | CRP Toolbox | pyunicorn |
+| ---------                     |:------------------:|:----:|:-----------:|:---------:|
+| Recurrence rate (RR)          |   X                |  X   |   X         |  X        |
+| Determinism (DET)             |   X                |  X   |   X         |  X        |
+| Average diagonal (L)          |   X                |  X   |   X         |  X        |
+| Maximum diagonal (Lmax)       |   X                |  X   |   X         |  X        |
+| Divergence (1/Lmax)           |   X                |      |             |           |
+| Entropy (ENT)                 |   X                |  X   |   X         |  X        |
+| Number of diagonal lines (NL) |                    |  X   |             |           |
+| Relative ENT (ENT/NL)         |                    |  X   |             |           |
+| Trend (TND)                   |   X                |      |             |           |
+
+Other differences between the packages are commented on next.
+
+### Scale of ratios (RR, DET)
+
+**crqa** defines RR and DET as a percentage, whereas the other packages present them as ratios in the [0&ndash;1] interval.
+
+### Exclusion of the LOI and Theiler window
+
+All the points of the line of identity (LOI), i.e. the main diagonal of RPs and JRPs, are always recurrent, and when a finite, non-zero threshhold is used to evaluate if two points are recurrent, so they are most of the points near to the LOI. For that reason the LOI and the diagonals within a certain distance from the LOI &mdash; the so-called Theiler window &mdash; are often excluded from the analysis. The different packages give different options for this:
+
+* **RecurrenceAnalysis**: No diagonal excluded by default. Theiler window defined by the user.
+* **crqa**: No diagonal excluded by default. Theiler window defined by the user.
+* **CRP Toolbox**: LOI excluded by default in RPs and JRPs. Theiler window defined by the user.
+* **pyunicorn**: No diagonal excluded. No support for Theiler window.
+
+### Adjustment of RR when diagonals are excluded
+
+The number of points in (cross, joint-) recurrence matrices is greater than the number of possible recurrent points when the LOI is excluded or a Theiler window is applied. This affects the calculation of the recurrence rate, which is handled in a different way by each package:
+
+* **RecurrenceAnalysis**: The number of recurrent points is divided by the full size of the matrix.
+* **crqa**: The number of recurrent points is divided by the full size of the matrix.
+* **CRP Toolbox**: The RR is adjusted taking into account the actual number of potential recurrent points.
+* **pyunicorn**: There is no possible exclusion of recurrent points, so this issue does not apply.
+
+## Extended RQA
+
+The advanced RQA consists in the calculation of parameters that describe the distribution of vertical recurrent structures. This can be further extended by the analysis of the periods between vertical recurrent structures (recurrence time based measures). The parameters calculated by the different packages are shown in table 2.
+
+
+Table 2. Parameters of extended RQA
+
+| Parameter                  | RecurrenceAnalysis | crqa | CRP Toolbox | pyunicorn |
+| ---------                  |:------------------:|:----:|:-----------:|:---------:|
+| Laminarity (LAM)           |   X                |  X   |   X         | X         |
+| Trapping time (TT)         |   X                |  X   |   X         | X         |
+| Maximum vertical (Vmax)    |   X                |      |   X         | X         |
+| Average recurrence time    |                    |      |   X[*]      | X[*]      |
+| Entropy of recurrent times |                    |      |   X[*]      | X[*]      |
+| Maximum white vertical     |                    |      |             | X         |
+| Entropy of vertical lines  |                    |      |             | X         |
+
+[*]: #table2_note
+
+<a name="table2_note">(*)</a> The CRP Toolbox calculates the two types of recurrence times defined by Gao and Cai (2000); on the other hand pyunicorn approximate recurrence times by the length of vertical white lines.
+
+Other differences between the packages are commented on next.
+
+### Scale of ratios LAM
+
+**crqa** defines LAM as a percentage, whereas the other packages present it as a ratio in the [0&ndash;1] interval.
+
+### Exclusion of the LOI and Theiler window
+
+The points in the LOI and a Theiler window around the LOI can be excluded in extended RQA for the same reasons as in the classical RQA, although the effect is slightly different: while diagonal structures are fully ruled out, long vertical structures can be "split" into pairs of shorter structures. This is handled in a different way by each package.
+
+* **RecurrenceAnalysis**: Different Theiler windows can be set for the calculation of classical and extended RQA.
+* **crqa**: The same Theiler window is applied for the calculation of all parameters.
+* **CRP Toolbox**: The same Theiler window is applied for the calculation of all parameters.
+* **pyunicorn**: No support for Theiler windows.
+
+
+
+## References
+
+Coco, M., Dale, R. (2014). Cross-recurrence quantification analysis of categorical and continuous time series: an R package. Frontiers in Psychology 5, 510. DOI: 10.3389/fpsyg.2014.00510
+
+Gao, J. Cai, H. (2000). On the structures and quantification of recurrence plots, Physics Letters A, 270, 75–87. DOI:10.1016/S0375-9601(00)00304-2
+
+Marwan, N., Romano, M.C., Thiel, M., Kurths, J. (2007). Recurrence Plots for the Analysis of Complex Systems, Physics Reports, 438(5-6), 237-329. DOI: 10.1016/j.physrep.2006.11.001
+
+Donges, J.F., Heitzig, J., Beronov, B., Wiedermann, M., Runge, J., Feng, Q.-Y., Tupikina, L., Stolbova, V., Donner, R.V., Marwan, N., Dijkstra, H.A., Kurths, J. (2015). Unified functional network and nonlinear time series analysis for complex systems science: The pyunicorn package, Chaos 25, 113101, DOI: 10.1063/1.4934554
+
+Rawald, T., Sips, M., Marwan, N. (2017). PyRQA—Conducting recurrence quantification analysis on very long time series efficiently. Computers & Geosciences, 104(C), 101-108. DOI: 10.1016/j.cageo.2016.11.016
